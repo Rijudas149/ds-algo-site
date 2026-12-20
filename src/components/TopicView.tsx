@@ -23,6 +23,7 @@ import { Topic, Platform } from '../types/content';
 import { allTopics, topicById } from '../data';
 import { CodeBlock } from './CodeBlock';
 import { DryRunStepper } from './DryRunStepper';
+import { PatternWalkthroughView } from './PatternWalkthroughView';
 
 interface TopicViewProps {
   topic: Topic;
@@ -60,13 +61,15 @@ const platformColors: Record<Platform, string> = {
 };
 
 const JUMP_SECTIONS = [
-  { id: 'sec-overview', label: 'Overview' },
-  { id: 'sec-subconcepts', label: 'Sub-Concepts' },
+  { id: 'sec-overview', label: 'What is Pattern / Overview' },
+  { id: 'sec-deepdive', label: 'Deep Dive & Proofs' },
+  { id: 'sec-walkthrough', label: 'Brute → Optimal', patternsOnly: true },
+  { id: 'sec-subconcepts', label: 'Sub-Patterns / Concepts' },
   { id: 'sec-complexity', label: 'Complexity' },
   { id: 'sec-pseudocode', label: 'Pseudocode' },
   { id: 'sec-example', label: 'Dry Run' },
   { id: 'sec-code', label: 'C++ & Py' },
-  { id: 'sec-problems', label: 'CP Problems' },
+  { id: 'sec-problems', label: 'Coding Links' },
   { id: 'sec-notes', label: 'My Notes' },
 ];
 
@@ -215,12 +218,18 @@ export const TopicView: React.FC<TopicViewProps> = ({
 
           {/* Quick On-Page Jump Bar */}
           <div className="flex flex-wrap gap-1.5 pt-2">
-            {JUMP_SECTIONS.map((s) => (
+            {JUMP_SECTIONS.filter(
+              (s) => !s.patternsOnly || Boolean(topic.patternWalkthrough)
+            ).map((s) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => scrollToSection(s.id)}
-                className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer"
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
+                  s.patternsOnly
+                    ? 'bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30 font-semibold'
+                    : 'bg-slate-100 dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-indigo-700 dark:hover:text-indigo-300 border-slate-200 dark:border-slate-800'
+                }`}
               >
                 {s.label}
               </button>
@@ -231,7 +240,9 @@ export const TopicView: React.FC<TopicViewProps> = ({
         {/* Deep Dive Overview */}
         <section id="sec-overview" className="scroll-mt-20 space-y-4">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-            In-Depth Concept &amp; Intuition
+            {topic.section === 'patterns'
+              ? 'What is This Pattern? (Concept & Intuition)'
+              : 'In-Depth Concept & Intuition'}
           </h2>
           <div className="space-y-3 text-slate-700 dark:text-slate-300 text-sm sm:text-[15px] leading-7">
             {topic.overview.map((para, idx) => (
@@ -273,10 +284,59 @@ export const TopicView: React.FC<TopicViewProps> = ({
           </div>
         </section>
 
-        {/* Sub-Concepts Breakdown */}
+        {/* Textbook Deep-Dive: Internals, Proofs & Theory */}
+        {topic.deepDive && topic.deepDive.length > 0 && (
+          <section id="sec-deepdive" className="scroll-mt-20 space-y-4">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-indigo-500 dark:text-indigo-400" />
+              <span>Deep-Dive: Mechanics, Proofs &amp; Internals</span>
+            </h2>
+            <div className="space-y-5">
+              {topic.deepDive.map((sec, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5 sm:p-6 space-y-3.5 shadow-xs dark:shadow-none"
+                >
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-indigo-200">
+                    {sec.heading}
+                  </h3>
+                  <div className="space-y-3 text-xs sm:text-[15px] text-slate-700 dark:text-slate-300 leading-7">
+                    {sec.paragraphs.map((p, j) => (
+                      <p key={j}>{p}</p>
+                    ))}
+                  </div>
+                  {sec.callout && (
+                    <div className="rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border-l-4 border-indigo-500 px-4 py-3 text-xs sm:text-sm text-indigo-950 dark:text-indigo-100 leading-relaxed">
+                      {sec.callout}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Brute Force -> Improved Pattern Walkthrough */}
+        {topic.patternWalkthrough && (
+          <section id="sec-walkthrough" className="scroll-mt-20 space-y-4">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Layers className="w-5 h-5 text-emerald-500 dark:text-emerald-400" />
+              <span>Brute Force → Improved Pattern Method</span>
+            </h2>
+            <PatternWalkthroughView
+              walkthrough={topic.patternWalkthrough}
+              preferredLang={preferredLang}
+              onChangeLang={onChangeLang}
+            />
+          </section>
+        )}
+
+        {/* Sub-Concepts / Sub-Patterns Breakdown */}
         <section id="sec-subconcepts" className="scroll-mt-20 space-y-4">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-            Sub-Concepts &amp; Minute Details
+            {topic.section === 'patterns'
+              ? 'Sub-Patterns & Minute Details'
+              : 'Sub-Concepts & Minute Details'}
           </h2>
           <div className="space-y-4">
             {topic.subConcepts.map((sub, idx) => (

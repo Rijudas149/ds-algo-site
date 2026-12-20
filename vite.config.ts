@@ -13,6 +13,7 @@ export default defineConfig({
             { name: 'vendor-icons', test: /node_modules[\\/]lucide-react/ },
             { name: 'data-ds', test: /src[\\/]data[\\/]ds[\\/]/ },
             { name: 'data-patterns', test: /src[\\/]data[\\/]patterns[\\/]/ },
+            { name: 'data-deepdives', test: /src[\\/]data[\\/]deepDives[\\/]/ },
           ],
         },
       },

@@ -51,6 +51,33 @@ export interface TopicReference {
   reason: string;
 }
 
+export interface DeepDiveSection {
+  heading: string;
+  paragraphs: string[];
+  callout?: string;
+}
+
+export interface ApproachDetail {
+  title: string;
+  explanation: string;
+  timeComplexity: string;
+  spaceComplexity: string;
+  pseudocode: string;
+  cpp: string;
+  python: string;
+}
+
+export interface PatternWalkthrough {
+  problemTitle: string;
+  bruteForce: ApproachDetail;
+  improved: ApproachDetail;
+  classicQuestions: {
+    subpattern: string;
+    question: string;
+    idea: string;
+  }[];
+}
+
 export interface Topic {
   id: string;
   section: SectionType;
@@ -60,6 +87,8 @@ export interface Topic {
   difficulty: Difficulty;
   interviewFrequency: 'Very High' | 'High' | 'Medium' | 'CP-Focused';
   overview: string[];
+  deepDive?: DeepDiveSection[];
+  patternWalkthrough?: PatternWalkthrough;
   whenToUse: string[];
   commonPitfalls: string[];
   subConcepts: SubConcept[];
