@@ -325,6 +325,7 @@ export const TopicView: React.FC<TopicViewProps> = ({
             </h2>
             <PatternWalkthroughView
               walkthrough={topic.patternWalkthrough}
+              problems={topic.problems}
               preferredLang={preferredLang}
               onChangeLang={onChangeLang}
             />

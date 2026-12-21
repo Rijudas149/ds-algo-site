@@ -59,7 +59,8 @@ export interface DeepDiveSection {
 
 export interface ApproachDetail {
   title: string;
-  explanation: string;
+  /** Several paragraphs: what the method does, why it is correct, where it breaks, and how the complexity is derived. */
+  explanation: string[];
   timeComplexity: string;
   spaceComplexity: string;
   pseudocode: string;
@@ -67,15 +68,22 @@ export interface ApproachDetail {
   python: string;
 }
 
-export interface PatternWalkthrough {
-  problemTitle: string;
+export interface SubPatternLesson {
+  title: string;
+  /** What this sub-pattern is, the invariant it relies on, and when to reach for it. */
+  whatItIs: string[];
   bruteForce: ApproachDetail;
   improved: ApproachDetail;
-  classicQuestions: {
-    subpattern: string;
+  questions: {
     question: string;
     idea: string;
   }[];
+}
+
+export interface PatternWalkthrough {
+  /** Textbook explanation of the pattern as a whole, before any sub-pattern. */
+  whatIsPattern: string[];
+  subpatterns: SubPatternLesson[];
 }
 
 export interface Topic {
